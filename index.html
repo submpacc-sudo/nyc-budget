@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<!-- saved from url=(0060)file:///Users/submoon/Downloads/nyc_budget_calculator_1.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYC Budget Calculator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f4;
+    --bg-tertiary: #eeede9;
+    --bg-info: #e6f1fb;
+    --bg-danger: #fcebeb;
+    --bg-success: #eaf3de;
+    --bg-warning: #faeeda;
+    --text-primary: #1a1a18;
+    --text-secondary: #6b6b68;
+    --text-info: #185fa5;
+    --text-danger: #a32d2d;
+    --text-success: #3b6d11;
+    --text-warning: #854f0b;
+    --border-tertiary: rgba(0,0,0,0.12);
+    --border-secondary: rgba(0,0,0,0.22);
+    --border-primary: rgba(0,0,0,0.32);
+    --border-info: rgba(24,95,165,0.35);
+    --border-warning: rgba(133,79,11,0.35);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --gap: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1e1e1c;
+      --bg-secondary: #2a2a28;
+      --bg-tertiary: #333331;
+      --bg-info: #0c2a45;
+      --bg-danger: #3a1212;
+      --bg-success: #142208;
+      --bg-warning: #2e1c04;
+      --text-primary: #e8e8e4;
+      --text-secondary: #9a9a96;
+      --text-info: #85b7eb;
+      --text-danger: #f09595;
+      --text-success: #97c459;
+      --text-warning: #fac775;
+      --border-tertiary: rgba(255,255,255,0.1);
+      --border-secondary: rgba(255,255,255,0.18);
+      --border-primary: rgba(255,255,255,0.28);
+      --border-info: rgba(133,183,235,0.3);
+      --border-warning: rgba(250,199,117,0.3);
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .page-header {
+    background: var(--bg-primary);
+    border-bottom: 0.5px solid var(--border-tertiary);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .page-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .page-subtitle {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 4rem;
+  }
+
+  .freq-bar {
+    display: flex;
+    gap: 4px;
+    background: var(--bg-secondary);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-md);
+    padding: 3px;
+    width: fit-content;
+    margin-bottom: 1.25rem;
+  }
+  .freq-btn {
+    padding: 6px 16px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-family: var(--font);
+    transition: all 0.15s;
+  }
+  .freq-btn.active {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-secondary);
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .section-card {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-lg);
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 0.8rem 1.25rem;
+    background: var(--bg-secondary);
+    border-bottom: 0.5px solid var(--border-tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+  .section-header:hover { background: var(--bg-tertiary); }
+  .section-header h2 {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .section-tag {
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--bg-tertiary);
+    padding: 2px 8px;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-tertiary);
+  }
+  .section-body { padding: 1.25rem; }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+    margin-bottom: var(--gap);
+  }
+  .row3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field input, .field select {
+    height: 36px;
+    padding: 0 10px;
+    border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: var(--font);
+    width: 100%;
+    outline: none;
+  }
+  .field input:focus, .field select:focus {
+    box-shadow: 0 0 0 2px var(--border-secondary);
+  }
+  .field .computed {
+    height: 36px;
+    padding: 0 10px;
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+  }
+  .divider { height: 0.5px; background: var(--border-tertiary); margin: 1rem 0; }
+  .sub-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+
+  .expense-category {
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-md);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .cat-header {
+    padding: 9px 12px;
+    background: var(--bg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+  .cat-header:hover { background: var(--bg-tertiary); }
+  .cat-header-left { display: flex; align-items: center; gap: 8px; }
+  .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .cat-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+  .cat-total { font-size: 13px; color: var(--text-secondary); }
+  .cat-chevron { font-size: 10px; color: var(--text-secondary); transition: transform 0.2s; }
+  .cat-chevron.open { transform: rotate(180deg); }
+  .cat-body { padding: 10px 12px; border-top: 0.5px solid var(--border-tertiary); }
+
+  .col-headers {
+    display: grid;
+    grid-template-columns: 1fr 130px 100px 32px;
+    gap: 6px;
+    padding-bottom: 4px;
+    margin-bottom: 2px;
+  }
+  .col-h { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .item-row {
+    display: grid;
+    grid-template-columns: 1fr 130px 100px 32px;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .item-row input, .item-row select {
+    height: 32px;
+    font-size: 12px;
+    padding: 0 8px;
+    border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font);
+    outline: none;
+    width: 100%;
+  }
+  .item-row input:focus, .item-row select:focus { box-shadow: 0 0 0 2px var(--border-secondary); }
+
+  .item-delete {
+    width: 32px; height: 32px;
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-md);
+    background: transparent;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-family: var(--font);
+  }
+  .item-delete:hover {
+    background: var(--bg-danger);
+    color: var(--text-danger);
+    border-color: rgba(163,45,45,0.3);
+  }
+  .add-item-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 0.5px dashed var(--border-secondary);
+    border-radius: var(--radius-md);
+    background: transparent;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin-top: 6px;
+    font-family: var(--font);
+  }
+  .add-item-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }
+
+  .ca-header { background: var(--bg-info) !important; }
+  .ca-header h2 { color: var(--text-info) !important; }
+  .alert-box {
+    background: var(--bg-warning);
+    border: 0.5px solid var(--border-warning);
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text-warning);
+    margin-bottom: 1rem;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--gap);
+    margin-bottom: 1.25rem;
+  }
+  .summary-card {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+  }
+  .s-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .s-value { font-size: 22px; font-weight: 500; color: var(--text-primary); }
+  .s-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .summary-card.positive .s-value { color: var(--text-success); }
+  .summary-card.negative .s-value { color: var(--text-danger); }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 0.5px solid var(--border-tertiary);
+    font-size: 13px;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .br-label { color: var(--text-secondary); }
+  .br-value { font-weight: 500; color: var(--text-primary); }
+  .br-value.neg { color: var(--text-danger); }
+  .br-value.pos { color: var(--text-success); }
+  .breakdown-row.total-row .br-label { color: var(--text-primary); font-weight: 500; }
+
+  .balance-bar-wrap {
+    margin-top: 1rem;
+    height: 8px;
+    background: var(--bg-tertiary);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .balance-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s ease, background 0.3s;
+  }
+  .bar-caption { font-size: 11px; color: var(--text-secondary); margin-top: 5px; }
+
+  .save-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .save-btn {
+    height: 34px;
+    padding: 0 14px;
+    border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: var(--font);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s;
+  }
+  .save-btn:hover { background: var(--bg-secondary); }
+  .save-btn.primary {
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    border-color: var(--text-primary);
+  }
+  .save-btn.primary:hover { opacity: 0.85; }
+  .save-btn.danger:hover { background: var(--bg-danger); color: var(--text-danger); border-color: rgba(163,45,45,0.4); }
+
+  .profile-select {
+    height: 34px;
+    padding: 0 10px;
+    border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: var(--font);
+    outline: none;
+    min-width: 160px;
+  }
+  .save-status {
+    font-size: 12px;
+    color: var(--text-success);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .save-status.visible { opacity: 1; }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    width: 340px;
+    max-width: 90vw;
+  }
+  .modal-title { font-size: 15px; font-weight: 500; margin-bottom: 1rem; }
+  .modal-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: var(--font);
+    outline: none;
+    margin-bottom: 1rem;
+  }
+  .modal-input:focus { box-shadow: 0 0 0 2px var(--border-secondary); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  @media (max-width: 600px) {
+    .row3 { grid-template-columns: 1fr 1fr; }
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+    .col-headers, .item-row { grid-template-columns: 1fr 110px 90px 32px; }
+    .page-header { padding: 0.75rem 1rem; flex-wrap: wrap; gap: 8px; }
+    .container { padding: 1rem 0.75rem 4rem; }
+    .save-bar { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">NYC Budget Calculator</div>
+    <div class="page-subtitle">Personal finance tracker — New York City</div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+    <div class="freq-bar" style="margin-bottom:0;">
+      <button class="freq-btn" data-freq="annual" onclick="setFreq(&#39;annual&#39;)">Annual</button>
+      <button class="freq-btn active" data-freq="monthly" onclick="setFreq(&#39;monthly&#39;)">Monthly</button>
+      <button class="freq-btn" data-freq="biweekly" onclick="setFreq(&#39;biweekly&#39;)">Bi-weekly</button>
+    </div>
+    <div class="save-bar">
+      <select class="profile-select" id="profile-select" onchange="loadProfile(this.value)"><option value="">— no saved profiles —</option></select>
+      <button class="save-btn" onclick="openSaveModal()">Save</button>
+      <button class="save-btn danger" id="delete-btn" onclick="deleteProfile()" style="display:none;">Delete</button>
+      <button class="save-btn" onclick="exportJSON()">Export .json</button>
+      <button class="save-btn" onclick="document.getElementById(&#39;import-input&#39;).click()">Import .json</button>
+      <input type="file" id="import-input" accept=".json" style="display:none;" onchange="importJSON(event)">
+      <span class="save-status" id="save-status">Saved</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="save-modal">
+  <div class="modal-box">
+    <div class="modal-title">Save profile</div>
+    <input class="modal-input" id="profile-name-input" placeholder="e.g. Base case, 2025 plan..." maxlength="40" onkeydown="if(event.key===&#39;Enter&#39;)confirmSave()">
+    <div class="modal-actions">
+      <button class="save-btn" onclick="closeSaveModal()">Cancel</button>
+      <button class="save-btn primary" onclick="confirmSave()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- INCOME -->
+  <div class="section-card">
+    <div class="section-header" onclick="toggleSection(&#39;income-body&#39;)">
+      <h2>Income &amp; pre-tax deductions</h2>
+      <span class="section-tag" id="income-tag">$10,000/mo</span>
+    </div>
+    <div class="section-body" id="income-body">
+      <div class="row">
+        <div class="field">
+          <label>Annual salary (USD)</label>
+          <input type="number" id="annual-salary" value="120000" min="0" oninput="recalc()">
+        </div>
+        <div class="field">
+          <label>401(k) contribution (% of salary)</label>
+          <input type="number" id="k401-pct" value="6" min="0" max="100" step="0.5" oninput="recalc()">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>401(k) annual deduction (auto)</label>
+          <div class="computed" id="k401-amt">$600/mo</div>
+        </div>
+        <div class="field">
+          <label>HSA annual contribution</label>
+          <input type="number" id="hsa" value="1600" min="0" oninput="recalc()">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-label">Tax breakdown — auto-calculated from salary</div>
+
+      <div class="row row3">
+        <div class="field">
+          <label>Federal income tax</label>
+          <div class="computed" id="federal-tax">$1,644/mo</div>
+        </div>
+        <div class="field">
+          <label>Social security (6.2%)</label>
+          <div class="computed" id="ss-tax">$620/mo</div>
+        </div>
+        <div class="field">
+          <label>Medicare (1.45%)</label>
+          <div class="computed" id="med-tax">$145/mo</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>NY state income tax</label>
+          <div class="computed" id="ny-tax">$506/mo</div>
+        </div>
+        <div class="field">
+          <label>NYC local tax</label>
+          <div class="computed" id="nyc-tax">$349/mo</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Total tax deductions</label>
+          <div class="computed" id="total-tax" style="font-weight:500;">$3,264/mo</div>
+        </div>
+        <div class="field">
+          <label>Effective tax rate</label>
+          <div class="computed" id="eff-rate">32.6%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPENSES -->
+  <div class="section-card">
+    <div class="section-header" onclick="toggleSection(&#39;expenses-body&#39;)">
+      <h2>Expenses</h2>
+      <span class="section-tag" id="expenses-tag">$5,312/mo</span>
+    </div>
+    <div class="section-body" id="expenses-body">
+      <div id="expense-categories"><div class="expense-category" id="cat-housing">
+      <div class="cat-header" onclick="toggleCat(&#39;housing&#39;)">
+        <div class="cat-header-left">
+          <div class="cat-dot" style="background:#378ADD"></div>
+          <span class="cat-name">Housing</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="cat-total" id="cat-total-housing">$2,727/mo</span>
+          <span class="cat-chevron open" id="cat-chev-housing">▼</span>
+        </div>
+      </div>
+      <div class="cat-body" id="cat-body-housing" style="">
+        <div class="col-headers">
+          <div class="col-h">Item</div>
+          <div class="col-h">Amount</div>
+          <div class="col-h">Period</div>
+          <div class="col-h"></div>
+        </div>
+        <div id="items-housing"><div class="item-row">
+      <input type="text" value="Rent / mortgage" oninput="updateItem(&#39;housing&#39;,0,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="2500" min="0" oninput="updateItem(&#39;housing&#39;,0,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;housing&#39;,0,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;housing&#39;,0)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Utilities" oninput="updateItem(&#39;housing&#39;,1,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="150" min="0" oninput="updateItem(&#39;housing&#39;,1,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;housing&#39;,1,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;housing&#39;,1)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Internet &amp; cable" oninput="updateItem(&#39;housing&#39;,2,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="60" min="0" oninput="updateItem(&#39;housing&#39;,2,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;housing&#39;,2,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;housing&#39;,2)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Renters insurance" oninput="updateItem(&#39;housing&#39;,3,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="200" min="0" oninput="updateItem(&#39;housing&#39;,3,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;housing&#39;,3,&#39;period&#39;,this.value)">
+        <option value="monthly">Monthly</option>
+        <option value="annual" selected="">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;housing&#39;,3)">×</button>
+    </div></div>
+        <button class="add-item-btn" onclick="addItem(&#39;housing&#39;)">+ Add item</button>
+      </div>
+    </div><div class="expense-category" id="cat-food">
+      <div class="cat-header" onclick="toggleCat(&#39;food&#39;)">
+        <div class="cat-header-left">
+          <div class="cat-dot" style="background:#1D9E75"></div>
+          <span class="cat-name">Food</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="cat-total" id="cat-total-food">$780/mo</span>
+          <span class="cat-chevron open" id="cat-chev-food">▼</span>
+        </div>
+      </div>
+      <div class="cat-body" id="cat-body-food" style="">
+        <div class="col-headers">
+          <div class="col-h">Item</div>
+          <div class="col-h">Amount</div>
+          <div class="col-h">Period</div>
+          <div class="col-h"></div>
+        </div>
+        <div id="items-food"><div class="item-row">
+      <input type="text" value="Groceries" oninput="updateItem(&#39;food&#39;,0,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="400" min="0" oninput="updateItem(&#39;food&#39;,0,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;food&#39;,0,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;food&#39;,0)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Dining out &amp; takeout" oninput="updateItem(&#39;food&#39;,1,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="300" min="0" oninput="updateItem(&#39;food&#39;,1,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;food&#39;,1,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;food&#39;,1)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Coffee" oninput="updateItem(&#39;food&#39;,2,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="80" min="0" oninput="updateItem(&#39;food&#39;,2,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;food&#39;,2,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;food&#39;,2)">×</button>
+    </div></div>
+        <button class="add-item-btn" onclick="addItem(&#39;food&#39;)">+ Add item</button>
+      </div>
+    </div><div class="expense-category" id="cat-lifestyle">
+      <div class="cat-header" onclick="toggleCat(&#39;lifestyle&#39;)">
+        <div class="cat-header-left">
+          <div class="cat-dot" style="background:#7F77DD"></div>
+          <span class="cat-name">Lifestyle</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="cat-total" id="cat-total-lifestyle">$600/mo</span>
+          <span class="cat-chevron open" id="cat-chev-lifestyle">▼</span>
+        </div>
+      </div>
+      <div class="cat-body" id="cat-body-lifestyle" style="">
+        <div class="col-headers">
+          <div class="col-h">Item</div>
+          <div class="col-h">Amount</div>
+          <div class="col-h">Period</div>
+          <div class="col-h"></div>
+        </div>
+        <div id="items-lifestyle"><div class="item-row">
+      <input type="text" value="Streaming subscriptions" oninput="updateItem(&#39;lifestyle&#39;,0,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="50" min="0" oninput="updateItem(&#39;lifestyle&#39;,0,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;lifestyle&#39;,0,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;lifestyle&#39;,0)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Clothing" oninput="updateItem(&#39;lifestyle&#39;,1,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="1200" min="0" oninput="updateItem(&#39;lifestyle&#39;,1,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;lifestyle&#39;,1,&#39;period&#39;,this.value)">
+        <option value="monthly">Monthly</option>
+        <option value="annual" selected="">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;lifestyle&#39;,1)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Entertainment &amp; outings" oninput="updateItem(&#39;lifestyle&#39;,2,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="200" min="0" oninput="updateItem(&#39;lifestyle&#39;,2,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;lifestyle&#39;,2,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;lifestyle&#39;,2)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Travel &amp; vacation" oninput="updateItem(&#39;lifestyle&#39;,3,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="3000" min="0" oninput="updateItem(&#39;lifestyle&#39;,3,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;lifestyle&#39;,3,&#39;period&#39;,this.value)">
+        <option value="monthly">Monthly</option>
+        <option value="annual" selected="">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;lifestyle&#39;,3)">×</button>
+    </div></div>
+        <button class="add-item-btn" onclick="addItem(&#39;lifestyle&#39;)">+ Add item</button>
+      </div>
+    </div><div class="expense-category" id="cat-health">
+      <div class="cat-header" onclick="toggleCat(&#39;health&#39;)">
+        <div class="cat-header-left">
+          <div class="cat-dot" style="background:#D4537E"></div>
+          <span class="cat-name">Health &amp; grooming</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="cat-total" id="cat-total-health">$390/mo</span>
+          <span class="cat-chevron open" id="cat-chev-health">▼</span>
+        </div>
+      </div>
+      <div class="cat-body" id="cat-body-health" style="">
+        <div class="col-headers">
+          <div class="col-h">Item</div>
+          <div class="col-h">Amount</div>
+          <div class="col-h">Period</div>
+          <div class="col-h"></div>
+        </div>
+        <div id="items-health"><div class="item-row">
+      <input type="text" value="Health insurance premium" oninput="updateItem(&#39;health&#39;,0,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="200" min="0" oninput="updateItem(&#39;health&#39;,0,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;health&#39;,0,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;health&#39;,0)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Dental &amp; vision" oninput="updateItem(&#39;health&#39;,1,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="600" min="0" oninput="updateItem(&#39;health&#39;,1,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;health&#39;,1,&#39;period&#39;,this.value)">
+        <option value="monthly">Monthly</option>
+        <option value="annual" selected="">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;health&#39;,1)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Gym / fitness" oninput="updateItem(&#39;health&#39;,2,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="80" min="0" oninput="updateItem(&#39;health&#39;,2,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;health&#39;,2,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;health&#39;,2)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Grooming &amp; personal care" oninput="updateItem(&#39;health&#39;,3,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="60" min="0" oninput="updateItem(&#39;health&#39;,3,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;health&#39;,3,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;health&#39;,3)">×</button>
+    </div></div>
+        <button class="add-item-btn" onclick="addItem(&#39;health&#39;)">+ Add item</button>
+      </div>
+    </div><div class="expense-category" id="cat-transport">
+      <div class="cat-header" onclick="toggleCat(&#39;transport&#39;)">
+        <div class="cat-header-left">
+          <div class="cat-dot" style="background:#BA7517"></div>
+          <span class="cat-name">Transportation</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="cat-total" id="cat-total-transport">$232/mo</span>
+          <span class="cat-chevron open" id="cat-chev-transport">▼</span>
+        </div>
+      </div>
+      <div class="cat-body" id="cat-body-transport" style="">
+        <div class="col-headers">
+          <div class="col-h">Item</div>
+          <div class="col-h">Amount</div>
+          <div class="col-h">Period</div>
+          <div class="col-h"></div>
+        </div>
+        <div id="items-transport"><div class="item-row">
+      <input type="text" value="MetroCard / subway" oninput="updateItem(&#39;transport&#39;,0,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="132" min="0" oninput="updateItem(&#39;transport&#39;,0,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;transport&#39;,0,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;transport&#39;,0)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Rideshare &amp; taxis" oninput="updateItem(&#39;transport&#39;,1,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="100" min="0" oninput="updateItem(&#39;transport&#39;,1,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;transport&#39;,1,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;transport&#39;,1)">×</button>
+    </div></div>
+        <button class="add-item-btn" onclick="addItem(&#39;transport&#39;)">+ Add item</button>
+      </div>
+    </div><div class="expense-category" id="cat-other">
+      <div class="cat-header" onclick="toggleCat(&#39;other&#39;)">
+        <div class="cat-header-left">
+          <div class="cat-dot" style="background:#888780"></div>
+          <span class="cat-name">Other</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="cat-total" id="cat-total-other">$583/mo</span>
+          <span class="cat-chevron open" id="cat-chev-other">▼</span>
+        </div>
+      </div>
+      <div class="cat-body" id="cat-body-other" style="">
+        <div class="col-headers">
+          <div class="col-h">Item</div>
+          <div class="col-h">Amount</div>
+          <div class="col-h">Period</div>
+          <div class="col-h"></div>
+        </div>
+        <div id="items-other"><div class="item-row">
+      <input type="text" value="Emergency / savings transfer" oninput="updateItem(&#39;other&#39;,0,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="500" min="0" oninput="updateItem(&#39;other&#39;,0,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;other&#39;,0,&#39;period&#39;,this.value)">
+        <option value="monthly" selected="">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;other&#39;,0)">×</button>
+    </div><div class="item-row">
+      <input type="text" value="Gifts &amp; donations" oninput="updateItem(&#39;other&#39;,1,&#39;name&#39;,this.value)" placeholder="Item name">
+      <input type="number" value="1000" min="0" oninput="updateItem(&#39;other&#39;,1,&#39;amount&#39;,this.value)">
+      <select onchange="updateItem(&#39;other&#39;,1,&#39;period&#39;,this.value)">
+        <option value="monthly">Monthly</option>
+        <option value="annual" selected="">Annual</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem(&#39;other&#39;,1)">×</button>
+    </div></div>
+        <button class="add-item-btn" onclick="addItem(&#39;other&#39;)">+ Add item</button>
+      </div>
+    </div></div>
+    </div>
+  </div>
+
+  <!-- CANADIAN EXPENSES -->
+  <div class="section-card">
+    <div class="section-header ca-header" onclick="toggleSection(&#39;canada-body&#39;)">
+      <h2>Canadian expenses</h2>
+      <span class="section-tag" id="canada-tag">$0 USD/mo</span>
+    </div>
+    <div class="section-body" id="canada-body">
+      <div class="alert-box">All amounts below are in CAD per month. They are converted to USD using the FX rate and shown in your selected display frequency.</div>
+      <div class="row row3">
+        <div class="field">
+          <label>CAD / USD FX rate</label>
+          <input type="number" id="fx-rate" value="0.74" min="0.01" step="0.001" oninput="recalc()">
+        </div>
+        <div class="field">
+          <label>Canadian housing cost (CAD/mo)</label>
+          <input type="number" id="ca-housing" value="0" min="0" oninput="recalc()">
+        </div>
+        <div class="field">
+          <label>Canadian rental income (CAD/mo)</label>
+          <input type="number" id="ca-rental" value="0" min="0" oninput="recalc()">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Canadian debt payments (CAD/mo)</label>
+          <input type="number" id="ca-debt" value="0" min="0" oninput="recalc()">
+        </div>
+        <div class="field">
+          <label>Net Canadian expense (USD / <span class="freq-inline">mo</span>)</label>
+          <div class="computed" id="ca-net-usd">$0/mo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="section-card">
+    <div class="section-header" onclick="toggleSection(&#39;summary-body&#39;)">
+      <h2>Summary &amp; remaining balance</h2>
+      <span class="section-tag" id="summary-tag">$690/mo</span>
+    </div>
+    <div class="section-body" id="summary-body">
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="s-label">Gross income</div>
+          <div class="s-value" id="sum-gross">$10,000</div>
+          <div class="s-sub" id="sum-gross-sub">gross/mo</div>
+        </div>
+        <div class="summary-card">
+          <div class="s-label">Total deductions</div>
+          <div class="s-value" id="sum-deductions">$3,998</div>
+          <div class="s-sub">taxes + pre-tax contributions</div>
+        </div>
+        <div class="summary-card positive" id="balance-card">
+          <div class="s-label">Remaining balance</div>
+          <div class="s-value" id="sum-balance">$690</div>
+          <div class="s-sub" id="sum-bal-sub">remaining/mo</div>
+        </div>
+      </div>
+
+      <div class="breakdown-row total-row">
+        <div class="br-label">Gross income</div>
+        <div class="br-value pos" id="br-gross">$10,000</div>
+      </div>
+      <div class="breakdown-row">
+        <div class="br-label">— Pre-tax deductions (401k + HSA)</div>
+        <div class="br-value neg" id="br-pretax">$733</div>
+      </div>
+      <div class="breakdown-row">
+        <div class="br-label">— Total taxes (federal + FICA + NY + NYC)</div>
+        <div class="br-value neg" id="br-taxes">$3,264</div>
+      </div>
+      <div class="breakdown-row total-row" style="border-top:0.5px solid var(--border-secondary);padding-top:8px;margin-top:2px;">
+        <div class="br-label">= Net take-home pay</div>
+        <div class="br-value" id="br-net">$6,002</div>
+      </div>
+      <div class="breakdown-row">
+        <div class="br-label">— Total US expenses</div>
+        <div class="br-value neg" id="br-usexp">$5,312</div>
+      </div>
+      <div class="breakdown-row">
+        <div class="br-label">— Net Canadian expenses (converted to USD)</div>
+        <div class="br-value neg" id="br-caexp">$0</div>
+      </div>
+      <div class="breakdown-row total-row" style="border-top:0.5px solid var(--border-secondary);padding-top:8px;margin-top:2px;">
+        <div class="br-label">= Remaining balance</div>
+        <div class="br-value pos" id="br-balance">$690</div>
+      </div>
+
+      <div class="balance-bar-wrap">
+        <div class="balance-bar-fill" id="balance-bar" style="width: 60%; background: var(--bg-success);"></div>
+      </div>
+      <div class="bar-caption" id="bar-label">Take-home after taxes &amp; deductions: 60% of gross income</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let freq = 'monthly';
+
+const categories = [
+  { id: 'housing', name: 'Housing', color: '#378ADD', items: [
+    { id: 'rent', name: 'Rent / mortgage', amount: 2500, period: 'monthly' },
+    { id: 'utilities', name: 'Utilities', amount: 150, period: 'monthly' },
+    { id: 'internet', name: 'Internet & cable', amount: 60, period: 'monthly' },
+    { id: 'renters-ins', name: 'Renters insurance', amount: 200, period: 'annual' },
+  ]},
+  { id: 'food', name: 'Food', color: '#1D9E75', items: [
+    { id: 'groceries', name: 'Groceries', amount: 400, period: 'monthly' },
+    { id: 'dining', name: 'Dining out & takeout', amount: 300, period: 'monthly' },
+    { id: 'coffee', name: 'Coffee', amount: 80, period: 'monthly' },
+  ]},
+  { id: 'lifestyle', name: 'Lifestyle', color: '#7F77DD', items: [
+    { id: 'subscriptions', name: 'Streaming subscriptions', amount: 50, period: 'monthly' },
+    { id: 'clothing', name: 'Clothing', amount: 1200, period: 'annual' },
+    { id: 'entertainment', name: 'Entertainment & outings', amount: 200, period: 'monthly' },
+    { id: 'travel', name: 'Travel & vacation', amount: 3000, period: 'annual' },
+  ]},
+  { id: 'health', name: 'Health & grooming', color: '#D4537E', items: [
+    { id: 'health-ins', name: 'Health insurance premium', amount: 200, period: 'monthly' },
+    { id: 'dental-vis', name: 'Dental & vision', amount: 600, period: 'annual' },
+    { id: 'gym', name: 'Gym / fitness', amount: 80, period: 'monthly' },
+    { id: 'grooming', name: 'Grooming & personal care', amount: 60, period: 'monthly' },
+  ]},
+  { id: 'transport', name: 'Transportation', color: '#BA7517', items: [
+    { id: 'metro', name: 'MetroCard / subway', amount: 132, period: 'monthly' },
+    { id: 'ride', name: 'Rideshare & taxis', amount: 100, period: 'monthly' },
+  ]},
+  { id: 'other', name: 'Other', color: '#888780', items: [
+    { id: 'savings-xfer', name: 'Emergency / savings transfer', amount: 500, period: 'monthly' },
+    { id: 'gifts', name: 'Gifts & donations', amount: 1000, period: 'annual' },
+  ]},
+];
+
+let catOpen = {};
+categories.forEach(c => catOpen[c.id] = true);
+let sectionOpen = { 'income-body': true, 'expenses-body': true, 'canada-body': true, 'summary-body': true };
+
+function toggleSection(id) {
+  sectionOpen[id] = !sectionOpen[id];
+  const el = document.getElementById(id);
+  if (el) el.style.display = sectionOpen[id] ? '' : 'none';
+}
+
+function setFreq(f) {
+  freq = f;
+  document.querySelectorAll('.freq-btn').forEach(b => b.classList.toggle('active', b.dataset.freq === f));
+  document.querySelectorAll('.freq-inline').forEach(el => {
+    el.textContent = f === 'annual' ? 'yr' : f === 'monthly' ? 'mo' : 'bi-wk';
+  });
+  recalc();
+}
+
+function toAnnual(amount, period) {
+  if (period === 'annual') return amount;
+  if (period === 'monthly') return amount * 12;
+  if (period === 'biweekly') return amount * 26;
+  return amount;
+}
+
+function fromAnnual(annual) {
+  if (freq === 'annual') return annual;
+  if (freq === 'monthly') return annual / 12;
+  if (freq === 'biweekly') return annual / 26;
+}
+
+function freqLabel() {
+  if (freq === 'annual') return '/yr';
+  if (freq === 'monthly') return '/mo';
+  return '/bi-wk';
+}
+
+function fmt(n) {
+  if (n === undefined || n === null || isNaN(n)) return '—';
+  const abs = Math.abs(n);
+  const str = abs.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  return (n < 0 ? '-' : '') + '$' + str;
+}
+
+function calcFederalTax(taxable) {
+  const brackets = [
+    [11600, 0.10], [47150 - 11600, 0.12], [100525 - 47150, 0.22],
+    [191950 - 100525, 0.24], [243725 - 191950, 0.32], [609350 - 243725, 0.35], [Infinity, 0.37]
+  ];
+  let tax = 0, rem = Math.max(0, taxable);
+  for (const [top, rate] of brackets) {
+    const chunk = Math.min(rem, top);
+    tax += chunk * rate;
+    rem -= chunk;
+    if (rem <= 0) break;
+  }
+  return tax;
+}
+
+function calcNYStateTax(taxable) {
+  const brackets = [
+    [17150, 0.04], [23600 - 17150, 0.045], [27900 - 23600, 0.0525],
+    [161550 - 27900, 0.0585], [323200 - 161550, 0.0625], [2155350 - 323200, 0.0685],
+    [5000000 - 2155350, 0.0965], [25000000 - 5000000, 0.103], [Infinity, 0.109]
+  ];
+  let tax = 0, rem = Math.max(0, taxable);
+  for (const [top, rate] of brackets) {
+    const chunk = Math.min(rem, top);
+    tax += chunk * rate;
+    rem -= chunk;
+    if (rem <= 0) break;
+  }
+  return tax;
+}
+
+function calcNYCTax(taxable) {
+  const brackets = [
+    [12000, 0.03078], [25000 - 12000, 0.03762], [50000 - 25000, 0.03819], [Infinity, 0.03876]
+  ];
+  let tax = 0, rem = Math.max(0, taxable);
+  for (const [top, rate] of brackets) {
+    const chunk = Math.min(rem, top);
+    tax += chunk * rate;
+    rem -= chunk;
+    if (rem <= 0) break;
+  }
+  return tax;
+}
+
+function getCatAnnualTotal(cat) {
+  return cat.items.reduce((s, item) => s + toAnnual(parseFloat(item.amount) || 0, item.period), 0);
+}
+
+function renderCategories() {
+  const container = document.getElementById('expense-categories');
+  container.innerHTML = '';
+  categories.forEach(cat => {
+    const catAnnual = getCatAnnualTotal(cat);
+    const div = document.createElement('div');
+    div.className = 'expense-category';
+    div.id = 'cat-' + cat.id;
+    div.innerHTML = `
+      <div class="cat-header" onclick="toggleCat('${cat.id}')">
+        <div class="cat-header-left">
+          <div class="cat-dot" style="background:${cat.color}"></div>
+          <span class="cat-name">${cat.name}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="cat-total" id="cat-total-${cat.id}">${fmt(fromAnnual(catAnnual))}${freqLabel()}</span>
+          <span class="cat-chevron ${catOpen[cat.id] ? 'open' : ''}" id="cat-chev-${cat.id}">▼</span>
+        </div>
+      </div>
+      <div class="cat-body" id="cat-body-${cat.id}" style="${catOpen[cat.id] ? '' : 'display:none'}">
+        <div class="col-headers">
+          <div class="col-h">Item</div>
+          <div class="col-h">Amount</div>
+          <div class="col-h">Period</div>
+          <div class="col-h"></div>
+        </div>
+        <div id="items-${cat.id}"></div>
+        <button class="add-item-btn" onclick="addItem('${cat.id}')">+ Add item</button>
+      </div>
+    `;
+    container.appendChild(div);
+    renderItems(cat.id);
+  });
+}
+
+function renderItems(catId) {
+  const cat = categories.find(c => c.id === catId);
+  const container = document.getElementById('items-' + catId);
+  if (!container) return;
+  container.innerHTML = '';
+  cat.items.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <input type="text" value="${item.name}" oninput="updateItem('${catId}',${idx},'name',this.value)" placeholder="Item name">
+      <input type="number" value="${item.amount}" min="0" oninput="updateItem('${catId}',${idx},'amount',this.value)">
+      <select onchange="updateItem('${catId}',${idx},'period',this.value)">
+        <option value="monthly" ${item.period === 'monthly' ? 'selected' : ''}>Monthly</option>
+        <option value="annual" ${item.period === 'annual' ? 'selected' : ''}>Annual</option>
+        <option value="biweekly" ${item.period === 'biweekly' ? 'selected' : ''}>Bi-weekly</option>
+      </select>
+      <button class="item-delete" onclick="deleteItem('${catId}',${idx})">×</button>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function updateItem(catId, idx, field, value) {
+  const cat = categories.find(c => c.id === catId);
+  if (field === 'amount') cat.items[idx].amount = parseFloat(value) || 0;
+  else cat.items[idx][field] = value;
+  recalc();
+  const el = document.getElementById('cat-total-' + catId);
+  if (el) el.textContent = fmt(fromAnnual(getCatAnnualTotal(cat))) + freqLabel();
+}
+
+function deleteItem(catId, idx) {
+  const cat = categories.find(c => c.id === catId);
+  cat.items.splice(idx, 1);
+  renderItems(catId);
+  recalc();
+}
+
+function addItem(catId) {
+  const cat = categories.find(c => c.id === catId);
+  cat.items.push({ id: 'new-' + Date.now(), name: 'New item', amount: 0, period: 'monthly' });
+  renderItems(catId);
+  recalc();
+}
+
+function toggleCat(id) {
+  catOpen[id] = !catOpen[id];
+  const body = document.getElementById('cat-body-' + id);
+  const chev = document.getElementById('cat-chev-' + id);
+  if (body) body.style.display = catOpen[id] ? '' : 'none';
+  if (chev) chev.classList.toggle('open', catOpen[id]);
+}
+
+function recalc() {
+  const salary = parseFloat(document.getElementById('annual-salary').value) || 0;
+  const k401pct = parseFloat(document.getElementById('k401-pct').value) || 0;
+  const hsa = parseFloat(document.getElementById('hsa').value) || 0;
+  const k401amt = salary * k401pct / 100;
+
+  const fl = freqLabel();
+  document.getElementById('k401-amt').textContent = fmt(fromAnnual(k401amt)) + fl;
+
+  const taxableIncome = Math.max(0, salary - k401amt - hsa);
+  const ssWage = Math.min(salary, 168600);
+
+  const fedTax = calcFederalTax(taxableIncome);
+  const ssTax = ssWage * 0.062;
+  const medTax = salary * 0.0145;
+  const nyTax = calcNYStateTax(taxableIncome);
+  const nycTax = calcNYCTax(taxableIncome);
+  const totalTax = fedTax + ssTax + medTax + nyTax + nycTax;
+  const effRate = salary > 0 ? (totalTax / salary * 100) : 0;
+
+  document.getElementById('federal-tax').textContent = fmt(fromAnnual(fedTax)) + fl;
+  document.getElementById('ss-tax').textContent = fmt(fromAnnual(ssTax)) + fl;
+  document.getElementById('med-tax').textContent = fmt(fromAnnual(medTax)) + fl;
+  document.getElementById('ny-tax').textContent = fmt(fromAnnual(nyTax)) + fl;
+  document.getElementById('nyc-tax').textContent = fmt(fromAnnual(nycTax)) + fl;
+  document.getElementById('total-tax').textContent = fmt(fromAnnual(totalTax)) + fl;
+  document.getElementById('eff-rate').textContent = effRate.toFixed(1) + '%';
+
+  const preTax = k401amt + hsa;
+  const netIncome = salary - preTax - totalTax;
+
+  categories.forEach(cat => {
+    const el = document.getElementById('cat-total-' + cat.id);
+    if (el) el.textContent = fmt(fromAnnual(getCatAnnualTotal(cat))) + fl;
+  });
+
+  const totalUSExpAnnual = categories.reduce((s, cat) => s + getCatAnnualTotal(cat), 0);
+
+  const fx = parseFloat(document.getElementById('fx-rate').value) || 0.74;
+  const caHousingMonthly = parseFloat(document.getElementById('ca-housing').value) || 0;
+  const caRentalMonthly = parseFloat(document.getElementById('ca-rental').value) || 0;
+  const caDebtMonthly = parseFloat(document.getElementById('ca-debt').value) || 0;
+  const caNetCADAnnual = (caHousingMonthly + caDebtMonthly - caRentalMonthly) * 12;
+  const caNetUSDAnnual = caNetCADAnnual * fx;
+
+  document.getElementById('ca-net-usd').textContent = fmt(fromAnnual(caNetUSDAnnual)) + fl;
+
+  const totalExpAnnual = totalUSExpAnnual + caNetUSDAnnual;
+  const balanceAnnual = netIncome - totalExpAnnual;
+
+  document.getElementById('income-tag').textContent = fmt(fromAnnual(salary)) + fl;
+  document.getElementById('expenses-tag').textContent = fmt(fromAnnual(totalUSExpAnnual)) + fl;
+  document.getElementById('canada-tag').textContent = fmt(fromAnnual(caNetUSDAnnual)) + ' USD' + fl;
+  document.getElementById('summary-tag').textContent = fmt(fromAnnual(balanceAnnual)) + fl;
+
+  document.getElementById('sum-gross').textContent = fmt(fromAnnual(salary));
+  document.getElementById('sum-gross-sub').textContent = 'gross' + fl;
+  document.getElementById('sum-deductions').textContent = fmt(fromAnnual(preTax + totalTax));
+  document.getElementById('sum-balance').textContent = fmt(fromAnnual(balanceAnnual));
+  document.getElementById('sum-bal-sub').textContent = 'remaining' + fl;
+
+  const balCard = document.getElementById('balance-card');
+  balCard.classList.remove('positive', 'negative');
+  balCard.classList.add(balanceAnnual >= 0 ? 'positive' : 'negative');
+
+  document.getElementById('br-gross').textContent = fmt(fromAnnual(salary));
+  document.getElementById('br-pretax').textContent = fmt(fromAnnual(preTax));
+  document.getElementById('br-taxes').textContent = fmt(fromAnnual(totalTax));
+  document.getElementById('br-net').textContent = fmt(fromAnnual(netIncome));
+  document.getElementById('br-usexp').textContent = fmt(fromAnnual(totalUSExpAnnual));
+  document.getElementById('br-caexp').textContent = fmt(fromAnnual(caNetUSDAnnual));
+
+  const brBal = document.getElementById('br-balance');
+  brBal.textContent = fmt(fromAnnual(balanceAnnual));
+  brBal.className = 'br-value ' + (balanceAnnual >= 0 ? 'pos' : 'neg');
+
+  const takehomePct = salary > 0 ? Math.max(0, Math.min(100, (netIncome / salary) * 100)) : 0;
+  document.getElementById('balance-bar').style.width = takehomePct.toFixed(1) + '%';
+  document.getElementById('balance-bar').style.background =
+    balanceAnnual >= 0 ? 'var(--bg-success)' : 'var(--bg-danger)';
+  document.getElementById('bar-label').textContent =
+    `Take-home after taxes & deductions: ${takehomePct.toFixed(0)}% of gross income`;
+}
+
+renderCategories();
+recalc();
+
+const STORAGE_KEY = 'nyc_budget_profiles';
+
+function getProfiles() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch(e) { return {}; }
+}
+
+function saveProfiles(profiles) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+}
+
+function getSnapshot() {
+  return {
+    freq,
+    salary: document.getElementById('annual-salary').value,
+    k401pct: document.getElementById('k401-pct').value,
+    hsa: document.getElementById('hsa').value,
+    fxRate: document.getElementById('fx-rate').value,
+    caHousing: document.getElementById('ca-housing').value,
+    caRental: document.getElementById('ca-rental').value,
+    caDebt: document.getElementById('ca-debt').value,
+    categories: JSON.parse(JSON.stringify(categories)),
+  };
+}
+
+function applySnapshot(snap) {
+  if (snap.freq) {
+    freq = snap.freq;
+    document.querySelectorAll('.freq-btn').forEach(b => b.classList.toggle('active', b.dataset.freq === freq));
+    document.querySelectorAll('.freq-inline').forEach(el => {
+      el.textContent = freq === 'annual' ? 'yr' : freq === 'monthly' ? 'mo' : 'bi-wk';
+    });
+  }
+  document.getElementById('annual-salary').value = snap.salary || 0;
+  document.getElementById('k401-pct').value = snap.k401pct || 0;
+  document.getElementById('hsa').value = snap.hsa || 0;
+  document.getElementById('fx-rate').value = snap.fxRate || 0.74;
+  document.getElementById('ca-housing').value = snap.caHousing || 0;
+  document.getElementById('ca-rental').value = snap.caRental || 0;
+  document.getElementById('ca-debt').value = snap.caDebt || 0;
+  if (snap.categories) {
+    categories.length = 0;
+    snap.categories.forEach(c => categories.push(c));
+  }
+  renderCategories();
+  recalc();
+}
+
+function refreshProfileSelect(activeKey) {
+  const sel = document.getElementById('profile-select');
+  const profiles = getProfiles();
+  const keys = Object.keys(profiles);
+  sel.innerHTML = keys.length === 0
+    ? '<option value="">— no saved profiles —</option>'
+    : '<option value="">Select a profile...</option>';
+  keys.forEach(k => {
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = k;
+    if (k === activeKey) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  document.getElementById('delete-btn').style.display = activeKey ? '' : 'none';
+}
+
+function openSaveModal() {
+  const currentName = document.getElementById('profile-select').value;
+  document.getElementById('profile-name-input').value = currentName;
+  document.getElementById('save-modal').classList.add('open');
+  setTimeout(() => document.getElementById('profile-name-input').focus(), 50);
+}
+
+function closeSaveModal() {
+  document.getElementById('save-modal').classList.remove('open');
+}
+
+function confirmSave() {
+  const name = document.getElementById('profile-name-input').value.trim();
+  if (!name) { document.getElementById('profile-name-input').focus(); return; }
+  const profiles = getProfiles();
+  profiles[name] = getSnapshot();
+  saveProfiles(profiles);
+  closeSaveModal();
+  refreshProfileSelect(name);
+  flashSaved();
+}
+
+function loadProfile(name) {
+  if (!name) { document.getElementById('delete-btn').style.display = 'none'; return; }
+  const profiles = getProfiles();
+  if (profiles[name]) applySnapshot(profiles[name]);
+  document.getElementById('delete-btn').style.display = '';
+}
+
+function deleteProfile() {
+  const name = document.getElementById('profile-select').value;
+  if (!name) return;
+  if (!confirm('Delete profile "' + name + '"?')) return;
+  const profiles = getProfiles();
+  delete profiles[name];
+  saveProfiles(profiles);
+  refreshProfileSelect('');
+}
+
+function flashSaved() {
+  const el = document.getElementById('save-status');
+  el.textContent = 'Saved ✓';
+  el.classList.add('visible');
+  setTimeout(() => el.classList.remove('visible'), 2000);
+}
+
+function exportJSON() {
+  const name = document.getElementById('profile-select').value || 'nyc-budget';
+  const data = JSON.stringify({ version: 1, name, snapshot: getSnapshot() }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '_budget.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const snap = parsed.snapshot || parsed;
+      const name = parsed.name || file.name.replace('.json','');
+      applySnapshot(snap);
+      const profiles = getProfiles();
+      profiles[name] = snap;
+      saveProfiles(profiles);
+      refreshProfileSelect(name);
+      flashSaved();
+    } catch(err) {
+      alert('Could not read file. Make sure it is a valid budget JSON export.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+document.getElementById('save-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeSaveModal();
+});
+
+refreshProfileSelect('');
+</script>
+
+
+</body></html>
